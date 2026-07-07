@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Test your coding skills with Quizzify, an interactive quiz game featuring HTML, CSS, JavaScript, and general programming challenges. Play now, track your score, and see how you rank!">
+    <title>Quizzify | Interactive Web Dev Quiz Game</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Ambient Background Particles -->
+    <div class="bg-glow"></div>
+    <div class="bg-particles" id="bg-particles"></div>
+
+    <!-- Canvas for Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        <!-- Start Screen -->
+        <section id="start-screen" class="card active">
+            <header class="app-header-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#00f2fe"/>
+                                <stop offset="1" stop-color="#4facfe"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1 class="logo-text">Quizzify</h1>
+            </header>
+            <div class="intro-content">
+                <h2>Ready to test your Coding Skills?</h2>
+                <p>Challenge yourself with our interactive web development quiz. Review core concepts in HTML5, CSS3, JavaScript (ES6), and modern web APIs.</p>
+                
+                <form id="player-form" class="player-form" onsubmit="event.preventDefault();">
+                    <div class="input-group">
+                        <label for="player-name">Enter your Name</label>
+                        <input type="text" id="player-name" required placeholder="e.g. Developer Jane" autocomplete="off" maxlength="20">
+                    </div>
+                    <button type="submit" id="start-quiz-btn" class="btn btn-primary btn-glow">
+                        <span>Get Started</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+            <div class="rules-section">
+                <h3>Quiz Guidelines</h3>
+                <ul>
+                    <li><strong>Multiple Types:</strong> Includes Single-choice, Multi-choice (check all that apply), and Fill-in-the-blank questions.</li>
+                    <li><strong>Time Limit:</strong> You have 20 seconds to answer each question.</li>
+                    <li><strong>Scoring:</strong> Correct answers yield points. Double check multi-select questions, all components must be correct!</li>
+                    <li><strong>Navigation:</strong> You can skip questions and go back to review/change answers if time permits.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="card">
+            <!-- Quiz Header -->
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <span id="player-display" class="player-name-tag">Developer</span>
+                    <button id="sound-toggle-btn" class="icon-btn" aria-label="Toggle Sound">
+                        <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                        <svg id="sound-icon-off" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <line x1="23" y1="9" x2="17" y2="15"></line>
+                            <line x1="17" y1="9" x2="23" y2="15"></line>
+                        </svg>
+                    </button>
+                </div>
+                
+                <!-- Timer SVG Ring -->
+                <div class="timer-container">
+                    <svg class="timer-svg" viewBox="0 0 60 60">
+                        <circle class="timer-bg" cx="30" cy="30" r="26"></circle>
+                        <circle id="timer-progress" class="timer-bar" cx="30" cy="30" r="26" stroke-dasharray="163.36" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <span id="timer-countdown" class="timer-text">20</span>
+                </div>
+            </div>
+
+            <!-- Quiz Progress -->
+            <div class="progress-section">
+                <div class="progress-bar-container">
+                    <div id="quiz-progress-bar" class="progress-bar" style="width: 0%;"></div>
+                </div>
+                <div class="progress-labels">
+                    <span id="question-number-display">Question 1 of 10</span>
+                    <span id="score-display">Score: 0</span>
+                </div>
+            </div>
+
+            <!-- Question & Answers Container -->
+            <div class="question-container">
+                <div id="question-text" class="question-text">Loading question...</div>
+                
+                <!-- Optional Code Snippet Block -->
+                <div id="code-snippet-container" class="code-container hidden">
+                    <pre><code id="code-snippet"></code></pre>
+                </div>
+
+                <!-- Multiple choice layout -->
+                <div id="answers-container" class="answers-container"></div>
+                
+                <!-- Fill in the Blank layout -->
+                <div id="fill-blank-container" class="fill-blank-container hidden">
+                    <input type="text" id="fill-blank-input" placeholder="Type your answer here..." autocomplete="off">
+                    <p class="fill-blank-tip">Tip: Answers are case-insensitive. Be precise with punctuation.</p>
+                </div>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="quiz-footer">
+                <button id="prev-btn" class="btn btn-secondary btn-icon-left" disabled>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    <span>Previous</span>
+                </button>
+                
+                <div class="action-buttons">
+                    <button id="skip-btn" class="btn btn-tertiary">Skip</button>
+                    <button id="submit-btn" class="btn btn-primary hidden">Submit</button>
+                    <button id="next-btn" class="btn btn-primary btn-icon-right">
+                        <span>Next</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Screen -->
+        <section id="results-screen" class="card">
+            <header class="results-header">
+                <h2>Quiz Completed!</h2>
+                <p id="congrats-text">Congratulations, Developer!</p>
+            </header>
+
+            <div class="results-layout">
+                <!-- Circular Score Progress -->
+                <div class="result-score-circle-container">
+                    <svg class="score-svg" viewBox="0 0 120 120">
+                        <circle class="score-bg" cx="60" cy="60" r="50"></circle>
+                        <circle id="score-progress" class="score-bar" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+                    </svg>
+                    <div class="score-overlay">
+                        <span id="score-percent">0%</span>
+                        <span id="score-raw">0 / 10</span>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Accuracy</span>
+                        <span id="stat-accuracy" class="stat-value">0%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Questions Solved</span>
+                        <span id="stat-solved" class="stat-value">0/10</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Time Spent</span>
+                        <span id="stat-time" class="stat-value">0s</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Rank Badge</span>
+                        <span id="stat-badge" class="stat-value badge-glow">Novice</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Detail Breakdown / Review -->
+            <div class="review-section">
+                <h3>Detailed Review</h3>
+                <div id="review-list" class="review-list"></div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="results-footer">
+                <button id="restart-quiz-btn" class="btn btn-primary btn-glow btn-icon-left">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+                    </svg>
+                    <span>Restart Quiz</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Main Logic Script -->
+    <script src="script.js"></script>
+</body>
+</html>
